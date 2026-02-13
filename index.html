@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Tap Game</title>
+<style>
+body{
+  margin:0;
+  background:#bfe9ff;
+  font-family:Arial;
+  overflow:hidden;
+}
+
+.lane{
+  position:relative;
+  height:30vh;
+  background:#555;
+  margin:20px;
+  border-radius:20px;
+}
+
+.car{
+  position:absolute;
+  left:10px;
+  top:50%;
+  transform:translateY(-50%);
+  width:120px;
+  height:60px;
+  border-radius:15px;
+  cursor:pointer;
+  box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+.red{ background:#ff3b30; }
+.green{ background:#34c759; }
+.blue{ background:#007aff; }
+
+.wheel{
+  position:absolute;
+  bottom:-10px;
+  width:30px;
+  height:30px;
+  background:black;
+  border-radius:50%;
+}
+
+.wheel.left{ left:15px; }
+.wheel.right{ right:15px; }
+
+.move{
+  transition: left 1s ease;
+}
+</style>
+</head>
+<body>
+
+<div class="lane">
+  <div class="car red" onclick="drive(this)">
+    <div class="wheel left"></div>
+    <div class="wheel right"></div>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="car green" onclick="drive(this)">
+    <div class="wheel left"></div>
+    <div class="wheel right"></div>
+  </div>
+</div>
+
+<div class="lane">
+  <div class="car blue" onclick="drive(this)">
+    <div class="wheel left"></div>
+    <div class="wheel right"></div>
+  </div>
+</div>
+
+<script>
+let audioCtx;
+
+function playVroom(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.4);
+
+  gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.5, audioCtx.currentTime + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.5);
+}
+
+function drive(car){
+  playVroom();
+
+  const laneWidth = car.parentElement.offsetWidth;
+  const carWidth = car.offsetWidth;
+
+  car.classList.add("move");
+  car.style.left = (laneWidth - carWidth - 10) + "px";
+
+  setTimeout(()=>{
+    car.style.left = "10px";
+  },1200);
+}
+</script>
+
+</body>
+</html>
